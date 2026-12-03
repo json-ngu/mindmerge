@@ -71,11 +71,14 @@ public class DecisionEditServlet extends HttpServlet {
         request.setAttribute("options", options);
         request.setAttribute("selected", selected);
         try {
-            if (!decisions.canEdit(id, user.getUserId())) { response.sendError(404); return; }
+            // Reviewed while the form was open: say so on the decision page (which still returns 404
+            // for a decision the user cannot see, so nothing is revealed).
+            if (!decisions.canEdit(id, user.getUserId())) { noLongerEditable(request, response, id); return; }
             String error = DecisionCreateServlet.validate(title, context, options, selected, rationale);
             if (error != null) { show(request, response, user, id, error); return; }
             if (!decisions.update(id, user.getUserId(), title, context, rationale, options, selected, tagIds)) {
-                response.sendError(409, "This proposal can no longer be edited."); return;
+                noLongerEditable(request, response, id);
+                return;
             }
             Auth.flash(request, "Proposal updated.", false);
             response.sendRedirect(request.getContextPath() + "/decisions/details?id=" + id);
@@ -85,11 +88,16 @@ public class DecisionEditServlet extends HttpServlet {
         }
     }
 
+    private void noLongerEditable(HttpServletRequest request, HttpServletResponse response, int id) throws IOException {
+        Auth.flash(request, "This proposal can no longer be edited. It may already have been reviewed.", true);
+        response.sendRedirect(request.getContextPath() + "/decisions/details?id=" + id);
+    }
+
     private void show(HttpServletRequest request, HttpServletResponse response, User user, int id, String error)
             throws ServletException, IOException {
         request.setAttribute("editMode", true);
         request.setAttribute("decisionId", id);
-        request.setAttribute("activeNav", "projects");
+        request.setAttribute("activeNav", "decisions");
         request.setAttribute("error", error);
         try {
             request.setAttribute("viewer", users.findViewer(user.getUserId()));

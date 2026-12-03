@@ -18,6 +18,8 @@
 	<error-page><error-code>404</error-code><location>/WEB-INF/error.jsp</location></error-page>
 	<error-page><error-code>405</error-code><location>/WEB-INF/error.jsp</location></error-page>
 	<error-page><error-code>500</error-code><location>/WEB-INF/error.jsp</location></error-page>
+	<!-- Every other status (such as 400) and any uncaught exception. -->
+	<error-page><location>/WEB-INF/error.jsp</location></error-page>
 
 	<!-- X-Frame-Options: DENY (no clickjacking the Approve button) and X-Content-Type-Options: nosniff.
 	     HSTS is off because the app is served over plain HTTP in development. -->

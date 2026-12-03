@@ -77,7 +77,7 @@ public class DecisionDetailServlet extends HttpServlet {
     private void show(HttpServletRequest request, HttpServletResponse response, User user, int decisionId)
             throws ServletException, IOException {
 
-        request.setAttribute("activeNav", "projects"); // a decision belongs to a project; Decisions is not built yet
+        request.setAttribute("activeNav", "decisions");
         try {
             request.setAttribute("viewer", userDao.findViewer(user.getUserId()));
 
@@ -112,11 +112,14 @@ public class DecisionDetailServlet extends HttpServlet {
             request.setAttribute("relatesTo", relatesTo);
             request.setAttribute("dependsOn", dependsOn);
             request.setAttribute("canEdit", decisionDao.canEdit(decisionId, user.getUserId()));
-            // Only a decided decision can be replaced, and only by someone who can propose in its project.
+            // Only a decided decision can be replaced, and only by someone who can propose in its
+            // project, which must not be archived.
             boolean canSupersede = false;
             if ("decided".equals(decision.getStatus())) {
                 for (mindmerge.model.Project p : dashboardDao.findProjects(user.getUserId())) {
-                    if (p.getProjectId() == decision.getProjectId()) canSupersede = true;
+                    if (p.getProjectId() == decision.getProjectId() && !"archived".equals(p.getStatus())) {
+                        canSupersede = true;
+                    }
                 }
             }
             request.setAttribute("canSupersede", canSupersede);

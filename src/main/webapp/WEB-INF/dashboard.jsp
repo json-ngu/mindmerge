@@ -64,7 +64,6 @@
           </p>
           <form class="invite-actions" method="post" action="${pageContext.request.contextPath}/invites">
             <input type="hidden" name="invite" value="${inv.inviteId}">
-            <input type="hidden" name="companyName" value="<c:out value='${inv.companyName}'/>">
             <button class="pill pill-glow pill-sm" type="submit" name="action" value="accept">Accept</button>
             <button class="pill pill-ghost pill-sm" type="submit" name="action" value="decline">Decline</button>
           </form>

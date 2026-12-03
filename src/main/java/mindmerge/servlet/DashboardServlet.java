@@ -15,6 +15,7 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -54,7 +55,8 @@ public class DashboardServlet extends HttpServlet {
         request.setAttribute("q", query);
         request.setAttribute("tag", tag);
         request.setAttribute("view", mineOnly ? "mine" : "team");
-        request.setAttribute("greeting", greeting(LocalTime.now()));
+        // In the viewer's own time zone, like every time on the page (set by Auth.requireUser).
+        request.setAttribute("greeting", greeting(LocalTime.now(ZoneId.of((String) request.getAttribute("userZone")))));
 
         try {
             request.setAttribute("viewer", userDao.findViewer(userId));

@@ -62,10 +62,10 @@ public class DecisionCreateServlet extends HttpServlet {
         List<DecisionOption> options = readOptions(request);
         int selected = Auth.intParam(request, "selected");  // 1-based position of the selected option
         String rationale = Auth.trim(request.getParameter("rationale"));
-        int supersedesId = Auth.intParam(request,"supersedesId");
+        int supersedesId = Auth.intParam(request, "supersedesId");
         List<Integer> tagIds = readTagIds(request);
         request.setAttribute("selectedTags", tagIds);
-        
+
         // Refill the form after an error.
         request.setAttribute("projectId", projectId);
         request.setAttribute("title", title);
@@ -81,9 +81,10 @@ public class DecisionCreateServlet extends HttpServlet {
         }
 
         try {
-            // Only projects on the viewer's own teams; the dropdown hiding the rest isn't enough.
-            if (!isOwnProject(dashboardDao.findProjects(user.getUserId()), projectId)) {
-                showForm(request, response, user, "Select one of your projects.");
+            // Only open projects on the viewer's own teams; the dropdown hiding the rest isn't enough.
+            if (!isOwnProject(openProjects(user), projectId)) {
+                showForm(request, response, user,
+                        "Select one of your projects. Archived projects cannot receive new decisions.");
                 return;
             }
             // The id comes from a hidden field, so check it: only a decided decision the viewer can see,
@@ -108,7 +109,7 @@ public class DecisionCreateServlet extends HttpServlet {
                                                  i + 1 == selected);
                     }
                     decisionDao.setTags(conn, decisionId, tagIds);
-                    if(supersedesId != -1) {
+                    if (supersedesId != -1) {
                         decisionDao.linkSupersedes(conn, supersedesId, decisionId);
                     }
                     AuditDao.logForDecision(conn, user.getUserId(), decisionId, "create", "decision", decisionId,
@@ -186,7 +187,7 @@ public class DecisionCreateServlet extends HttpServlet {
         }
         try {
             request.setAttribute("viewer", userDao.findViewer(user.getUserId()));
-            request.setAttribute("projects", dashboardDao.findProjects(user.getUserId()));
+            request.setAttribute("projects", openProjects(user));
             // Tags of every company the viewer can propose in; js/decision-options.js shows the chosen project's.
             request.setAttribute("tagChoices", tagDao.findForMember(user.getUserId()));
         } catch (SQLException e) {
@@ -204,7 +205,7 @@ public class DecisionCreateServlet extends HttpServlet {
                     request.setAttribute("supersedesId", supersedesId);
                     request.setAttribute("tagChoices", tagDao.findForDecisionCompany(supersedesId));
                 } else {
-                    request.setAttribute( "error", "The decision could not be found.");
+                    request.setAttribute("error", "The decision could not be found.");
                 }
             } catch (SQLException e) {
                 getServletContext().log("Could not load decision", e);
@@ -242,6 +243,15 @@ public class DecisionCreateServlet extends HttpServlet {
             options.add(new DecisionOption(Auth.trim(labels[i]), Auth.trim(description)));
         }
         return options;
+    }
+
+    /** The viewer's projects that can still receive decisions: every status except archived. */
+    private List<Project> openProjects(User user) throws SQLException {
+        List<Project> open = new ArrayList<>();
+        for (Project p : dashboardDao.findProjects(user.getUserId())) {
+            if (!"archived".equals(p.getStatus())) open.add(p);
+        }
+        return open;
     }
 
     private boolean isOwnProject(List<Project> projects, int projectId) {

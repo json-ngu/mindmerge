@@ -5,6 +5,7 @@ import mindmerge.dao.UserDao;
 import mindmerge.model.Decision;
 import mindmerge.model.User;
 import mindmerge.util.Auth;
+import mindmerge.util.Limits;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -44,6 +45,7 @@ public class DecisionListServlet extends HttpServlet {
         try {
             page = Integer.parseInt(request.getParameter("page")); // in case page=abc
             if (page < 1) {page = 1;}
+            if (page > Limits.MAX_PAGE) {page = Limits.MAX_PAGE;}
         } catch (Exception e) {
             page = 1;
         }

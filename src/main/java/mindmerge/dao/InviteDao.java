@@ -42,8 +42,9 @@ public class InviteDao {
         SELECT_INVITES + "WHERE i.company_id = ? AND i.status = 'pending' ORDER BY i.created_at DESC";
 
     private static final String LOCK_PENDING =
-        "SELECT company_id, company_role FROM company_invite " +
-        "WHERE invite_id = ? AND user_id = ? AND status = 'pending' FOR UPDATE";
+        "SELECT i.company_id, i.company_role, c.name AS company_name FROM company_invite i " +
+        "JOIN company c ON c.company_id = i.company_id " +
+        "WHERE i.invite_id = ? AND i.user_id = ? AND i.status = 'pending' FOR UPDATE";
 
     private static final String RESPOND =
         "UPDATE company_invite SET status = ?, responded_at = NOW() WHERE invite_id = ?";
@@ -104,24 +105,27 @@ public class InviteDao {
 
     /**
      * Accepts or declines the user's own pending invite. Accepting also opens (or reopens) their
-     * membership with the invited role. Returns false if there is no such pending invite.
+     * membership with the invited role. Returns the company's name, or null if there is no such
+     * pending invite.
      */
-    public boolean respond(int inviteId, int userId, boolean accept) throws SQLException {
+    public String respond(int inviteId, int userId, boolean accept) throws SQLException {
         try (Connection conn = DbUtil.getConnection()) {
             conn.setAutoCommit(false);
             try {
                 int companyId;
                 String role;
+                String companyName;
                 try (PreparedStatement ps = conn.prepareStatement(LOCK_PENDING)) {
                     ps.setInt(1, inviteId);
                     ps.setInt(2, userId);
                     try (ResultSet rs = ps.executeQuery()) {
                         if (!rs.next()) {
                             conn.rollback();
-                            return false;
+                            return null;
                         }
                         companyId = rs.getInt("company_id");
                         role = rs.getString("company_role");
+                        companyName = rs.getString("company_name");
                     }
                 }
                 if (accept) {
@@ -140,7 +144,7 @@ public class InviteDao {
                 AuditDao.log(conn, userId, companyId, accept ? "join" : "decline_invite", "employee", userId,
                         accept ? AuditDao.asRole(role) : null);
                 conn.commit();
-                return true;
+                return companyName;
             } catch (SQLException e) {
                 conn.rollback();
                 throw e;

@@ -42,7 +42,9 @@
              href="${pageContext.request.contextPath}/settings">Settings</a>
         </nav>
         <p class="account-name"><c:out value="${sessionScope.user.fullName}"/></p>
-        <a class="pill pill-ghost pill-sm" href="${pageContext.request.contextPath}/logout">Log out</a>
+        <form class="logout-form" method="post" action="${pageContext.request.contextPath}/logout">
+          <button class="pill pill-ghost pill-sm" type="submit">Log out</button>
+        </form>
       </c:when>
       <c:otherwise>
         <a class="pill pill-ghost pill-sm" href="${pageContext.request.contextPath}/login">Log in</a>

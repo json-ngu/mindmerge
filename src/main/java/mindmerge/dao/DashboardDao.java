@@ -30,7 +30,7 @@ public class DashboardDao {
         "          FROM decision_tag dt JOIN tag t ON t.tag_id = dt.tag_id " +
         "         WHERE dt.decision_id = d.decision_id) AS tags, " +
         "       (SELECT r.title FROM decision_link l JOIN decision r ON r.decision_id = l.decision_id " +
-        "         WHERE l.related_decision_id = d.decision_id AND l.link_type = 'supersedes' AND r.status = 'decided' " +
+        "         WHERE l.related_decision_id = d.decision_id AND l.link_type = 'supersedes' AND r.status IN ('decided', 'superseded') " +
         "         LIMIT 1) AS replaced_by " +
         "FROM decision d " +
         "JOIN project p ON p.project_id = d.project_id " +

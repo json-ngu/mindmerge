@@ -46,6 +46,8 @@ public class TagDao {
 
     private static final String RENAME = "UPDATE tag SET name = ? WHERE tag_id = ? AND company_id = ?";
 
+    private static final String FIND_NAME = "SELECT name FROM tag WHERE tag_id = ? AND company_id = ? FOR UPDATE";
+
     private static final String LOG =
         "INSERT INTO audit_log (user_id, company_id, operation, entity_type, entity_id) VALUES (?, ?, ?, 'tag', ?)";
 
@@ -117,16 +119,27 @@ public class TagDao {
         try (Connection conn = DbUtil.getConnection()) {
             conn.setAutoCommit(false);
             try {
+                String oldName;
+                try (PreparedStatement ps = conn.prepareStatement(FIND_NAME)) {
+                    ps.setInt(1, tagId);
+                    ps.setInt(2, companyId);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (!rs.next()) {
+                            conn.rollback();
+                            return false;
+                        }
+                        oldName = rs.getString(1);
+                    }
+                }
                 try (PreparedStatement ps = conn.prepareStatement(RENAME)) {
                     ps.setString(1, name);
                     ps.setInt(2, tagId);
                     ps.setInt(3, companyId);
-                    if (ps.executeUpdate() == 0) {
-                        conn.rollback();
-                        return false;
-                    }
+                    ps.executeUpdate();
                 }
-                log(conn, userId, companyId, "update", tagId);
+                // Like projects and teams, the log keeps the old name.
+                AuditDao.log(conn, userId, companyId, "update", "tag", tagId,
+                        oldName.equals(name) ? null : "Renamed from " + oldName);
                 conn.commit();
                 return true;
             } catch (SQLException e) {

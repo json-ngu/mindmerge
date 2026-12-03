@@ -1,6 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<%-- Shown for 404, 405 and 500 (see web.xml). Never prints exception details. --%>
+<%-- Shown for every error status and uncaught exception (see web.xml). Never prints exception details. --%>
 <c:set var="status" value="${requestScope['javax.servlet.error.status_code']}"/>
 <c:choose>
   <c:when test="${status == 404}">

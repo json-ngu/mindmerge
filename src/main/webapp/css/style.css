@@ -1285,6 +1285,10 @@ body.legal {
   font-weight: 500;
 }
 
+.logout-form {
+  margin: 0;
+}
+
 .credit {
   color: var(--muted);
   font-size: 12px;

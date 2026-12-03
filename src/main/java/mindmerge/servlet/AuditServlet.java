@@ -7,6 +7,7 @@ import mindmerge.model.AuditEntry;
 import mindmerge.model.Company;
 import mindmerge.model.User;
 import mindmerge.util.Auth;
+import mindmerge.util.Limits;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -58,7 +59,7 @@ public class AuditServlet extends HttpServlet {
         String type = TYPES.containsKey(request.getParameter("type")) ? request.getParameter("type") : null;
         LocalDate from = date(request.getParameter("from"));
         LocalDate to = date(request.getParameter("to"));
-        int page = Math.max(Auth.intParam(request, "page"), 1);
+        int page = Math.min(Math.max(Auth.intParam(request, "page"), 1), Limits.MAX_PAGE);
 
         try {
             List<Company> companies = companyDao.findManageable(user.getUserId());

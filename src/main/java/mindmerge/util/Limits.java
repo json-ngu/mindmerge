@@ -25,6 +25,8 @@ public final class Limits {
     public static final int COMMENT = 2000;        // a comment's body (comment.body)
     public static final int TAG_NAME = 100;        // tag.name
 
+    public static final int MAX_PAGE = 10000;      // highest ?page= accepted, so OFFSET never overflows
+
     private Limits() {
     }
 }

@@ -25,9 +25,9 @@ public class InviteServlet extends HttpServlet {
         if (user == null) return;
 
         boolean accept = "accept".equals(request.getParameter("action"));
-        String company = request.getParameter("companyName");
         try {
-            if (inviteDao.respond(Auth.intParam(request, "invite"), user.getUserId(), accept)) {
+            String company = inviteDao.respond(Auth.intParam(request, "invite"), user.getUserId(), accept);
+            if (company != null) {
                 Auth.flash(request, accept ? "You have joined " + company + "." : "Invitation declined.", false);
             } else {
                 Auth.flash(request, "This invitation is no longer available.", true);

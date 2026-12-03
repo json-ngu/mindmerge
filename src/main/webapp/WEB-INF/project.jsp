@@ -25,7 +25,7 @@
               <c:if test="${not empty project.lastActivityDate}"><span>Last activity on <c:out value="${project.lastActivityDate}"/></span></c:if>
             </p>
           </div>
-          <c:if test="${project.member}">
+          <c:if test="${project.member and project.status ne 'archived'}">
             <a class="pill pill-glow pill-sm" href="${pageContext.request.contextPath}/decisions/create?project=${project.projectId}">Create decision</a>
           </c:if>
         </header>
