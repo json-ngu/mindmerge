@@ -33,7 +33,7 @@
           <c:if test="${not empty nameError}">
             <p class="alert" id="nameError" role="alert"><c:out value="${nameError}"/></p>
           </c:if>
-          <button class="pill pill-glow" type="submit">Save name</button>
+          <button class="pill pill-glow pill-block" type="submit">Save name</button>
         </form>
       </section>
 
@@ -52,7 +52,7 @@
           <c:if test="${not empty passwordError}">
             <p class="alert" role="alert"><c:out value="${passwordError}"/></p>
           </c:if>
-          <button class="pill pill-glow" type="submit">Change password</button>
+          <button class="pill pill-glow pill-block" type="submit">Change password</button>
         </form>
       </section>
 

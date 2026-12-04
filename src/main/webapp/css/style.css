@@ -1134,7 +1134,8 @@ body.legal {
   font-size: 15px;
 }
 
-.legal-page p + p {
+.legal-page p + p,
+.legal-page ul + p {
   margin-top: 12px;
 }
 
@@ -1160,6 +1161,7 @@ body.legal {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
+  align-items: center;
   gap: 12px 24px;
   max-width: 720px;
   margin: 0 auto;
@@ -1687,6 +1689,7 @@ body.legal {
 }
 
 .review-card {
+  position: relative; /* the title link's overlay fills this card */
   padding: 16px 18px;
   background: #13111c;
   border: 1px solid var(--line);
@@ -2067,6 +2070,13 @@ a.feed-title:focus-visible {
 
 .box > .pill {
   margin-top: 16px;
+}
+
+/* A row of buttons between cards, spaced like a card. */
+.page-actions {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
 }
 
 .box.narrow {
@@ -2700,12 +2710,9 @@ a.feed-title:focus-visible {
   font-size: 13px;
 }
 
-.back-link a {
-  color: var(--muted);
-}
-
-.back-link a:hover {
-  color: var(--text);
+.back-link .pill,
+.legal-footer .pill {
+  gap: 8px;
 }
 
 .review-heading {
@@ -2819,6 +2826,29 @@ a.feed-title:focus-visible {
 
 .review-title a:hover {
   color: var(--accent);
+}
+
+/* The title link covers the whole card, so clicking anywhere opens the review. */
+.review-title a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+/* Hovering anywhere on the card highlights the title, not only hovering the text. */
+.review-card:hover .review-title a {
+  color: var(--accent);
+}
+
+/* Keyboard focus outlines the whole card instead of only the title. */
+.review-title a:focus-visible {
+  outline: none;
+}
+
+.review-title a:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 /* Error page (404, 405, 500): reuses the login card. */
@@ -3125,6 +3155,11 @@ a.feed-title:focus-visible {
   margin-top: 8px;
 }
 
+/* "No comments have been added" sits as far below the form as the thread would. */
+.comment-form + .dash-empty {
+  margin-top: 24px;
+}
+
 .comment-thread {
   list-style: none;
   padding: 0;
@@ -3198,7 +3233,8 @@ a.feed-title:focus-visible {
 }
 
 .advanced-filters > summary {
-   width: 117px;
+   flex: none;
+   white-space: nowrap; /* a fixed width wrapped "Advanced filters" onto two lines */
    cursor: pointer;
 }
 

@@ -7,7 +7,7 @@
   <%@ include file="/WEB-INF/jspf/sidebar.jspf" %>
 
   <main class="app-main manage">
-    <p class="back-link"><a href="${pageContext.request.contextPath}/approvals">Back to approvals</a></p>
+    <p class="back-link"><a class="pill pill-ghost pill-sm" href="${pageContext.request.contextPath}/approvals"><span aria-hidden="true">←</span> Back to approvals</a></p>
 
     <c:choose>
       <c:when test="${empty decision}">

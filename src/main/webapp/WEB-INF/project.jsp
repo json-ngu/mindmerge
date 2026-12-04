@@ -8,7 +8,7 @@
   <%@ include file="/WEB-INF/jspf/sidebar.jspf" %>
 
   <main class="app-main manage">
-    <p class="back-link"><a href="${pageContext.request.contextPath}/projects">Back to projects</a></p>
+    <p class="back-link"><a class="pill pill-ghost pill-sm" href="${pageContext.request.contextPath}/projects"><span aria-hidden="true">←</span> Back to projects</a></p>
 
     <c:choose>
       <c:when test="${empty project}">

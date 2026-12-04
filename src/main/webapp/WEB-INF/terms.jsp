@@ -96,7 +96,7 @@
 
 <footer class="legal-footer">
   <p>MindMerge. A CS157A project at San José State University.</p>
-  <a href="${pageContext.request.contextPath}/home">Back to home</a>
+  <a class="pill pill-ghost pill-sm" href="${pageContext.request.contextPath}/home"><span aria-hidden="true">←</span> Back to home</a>
 </footer>
 </body>
 </html>

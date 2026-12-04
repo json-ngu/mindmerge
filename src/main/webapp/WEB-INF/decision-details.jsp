@@ -10,11 +10,11 @@
   <main class="app-main manage">
     <c:choose>
       <c:when test="${empty decision}">
-        <p class="back-link"><a href="${pageContext.request.contextPath}/projects">Back to projects</a></p>
+        <p class="back-link"><a class="pill pill-ghost pill-sm" href="${pageContext.request.contextPath}/projects"><span aria-hidden="true">←</span> Back to projects</a></p>
         <p class="alert" role="alert"><c:out value="${error}"/></p>
       </c:when>
       <c:otherwise>
-        <p class="back-link"><a href="${pageContext.request.contextPath}/projects?project=${decision.projectId}">Back to project</a></p>
+        <p class="back-link"><a class="pill pill-ghost pill-sm" href="${pageContext.request.contextPath}/projects?project=${decision.projectId}"><span aria-hidden="true">←</span> Back to project</a></p>
 
         <header class="manage-head">
           <div>
@@ -53,7 +53,11 @@
         </header>
 
         <%@ include file="/WEB-INF/jspf/notice.jspf" %>
-        <c:if test="${canEdit}"><p><a class="pill pill-ghost" href="${pageContext.request.contextPath}/decisions/edit?id=${decision.decisionId}">Edit proposal</a></p></c:if>
+        <c:if test="${canEdit}">
+          <div class="page-actions">
+            <a class="pill pill-ghost pill-sm" href="${pageContext.request.contextPath}/decisions/edit?id=${decision.decisionId}">Edit proposal</a>
+          </div>
+        </c:if>
         <section class="box" aria-labelledby="contextHeading">
           <h2 id="contextHeading">Context</h2>
           <p class="prose"><c:out value="${decision.context}"/></p>
@@ -90,7 +94,9 @@
 
         <c:if test="${canSupersede}">
           <c:url var="supersedeUrl" value="/decisions/create"><c:param name="supersedesId" value="${decision.decisionId}"/></c:url>
-          <a class="pill pill-ghost pill-sm" href="${supersedeUrl}"> Supersede this decision </a>
+          <div class="page-actions">
+            <a class="pill pill-ghost pill-sm" href="${supersedeUrl}">Supersede this decision</a>
+          </div>
         </c:if>
 
         <%@ include file="/WEB-INF/jspf/comments.jspf" %>
